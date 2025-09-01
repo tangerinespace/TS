@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tangerinespace Inc. — Civil & Building Design — Whitehorse, Yukon</title>
+  <meta name="theme-color" content="#E53935" />
+  <link rel="icon" href="favicon.png" sizes="any" />
+  <style>
+    :root {
+      --red: #E53935;
+      --orange: #F4A536;
+      --green: #3A7D44;
+      --dark: #1C1C1C;
+      --light: #faf7f2;
+      --text: #1f1a14;
+      --muted: #6b6258;
+      --radius: 14px;
+      --shadow: 0 10px 25px rgba(0,0,0,.08);
+    }
+    body {margin:0;font-family:Calibri,Segoe UI,Roboto,sans-serif;background:var(--light);color:var(--text);}
+    header.hero {padding:96px 20px 72px;background:linear-gradient(135deg,var(--red),var(--orange));color:white;}
+    .container {max-width:1100px;margin:0 auto;padding:0 20px;}
+    .nav {display:flex;justify-content:space-between;align-items:center;margin-bottom:48px;}
+    .brand {display:flex;gap:12px;align-items:center;}
+    .brand img {width:48px;height:48px;border-radius:8px;box-shadow:var(--shadow);}
+    .brand h1 {margin:0;font-size:22px;}
+    .nav a {color:white;margin-left:16px;font-weight:600;}
+    .hero h2 {font-size:clamp(28px,4.2vw,48px);margin:0 0 12px;}
+    .btn {display:inline-block;padding:14px 20px;border-radius:10px;background:var(--green);color:white;font-weight:700;box-shadow:var(--shadow);}
+    .btn.alt {background:transparent;border:2px solid white;color:white;}
+    .section {padding:72px 0;}
+    .section h3 {font-size:28px;margin-bottom:18px;color:var(--green);}
+    .grid {display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+    .card {background:white;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border-top:6px solid var(--green);}
+    .card h4 {margin-top:0;color:var(--red);}
+    .tick {color:var(--green);font-weight:bold;margin-right:6px;}
+    .badge {display:inline-block;padding:4px 8px;border-radius:999px;background:var(--green);color:white;font-size:12px;}
+    footer {padding:28px 20px;background:var(--dark);color:#ddd;}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container nav">
+      <div class="brand">
+        <img src="logo.png" alt="Tangerinespace logo"/>
+        <h1>Tangerinespace Inc.</h1>
+      </div>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#projects">Projects</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+    <div class="container">
+      <h2>Civil & Building Design — Whitehorse, Yukon</h2>
+      <p>Sustainable, code-compliant designs that move your project from idea to permit to construction — with precision and care.</p>
+      <a class="btn" href="#pricing">Get Estimate</a>
+      <a class="btn alt" href="#services">View Services</a>
+    </div>
+  </header>
+
+  <section class="section" id="services">
+    <div class="container">
+      <h3>Services</h3>
+      <div class="grid">
+        <div class="card"><h4>Custom Home Design</h4><p><span class="tick">✓</span> Permit-ready, sustainable designs.</p></div>
+        <div class="card"><h4>Site Plans</h4><p><span class="tick">✓</span> Single & Multi-Residential layouts.</p></div>
+        <div class="card"><h4>Drainage & Grading</h4><p><span class="tick">✓</span> Eco-conscious runoff control.</p></div>
+        <div class="card"><h4>Fire Flow</h4><p><span class="tick">✓</span> FUS-compliant calculations.</p></div>
+        <div class="card"><h4>Engineering</h4><p><span class="tick">✓</span> Structural notes & coordination.</p></div>
+        <div class="card"><h4>Municipal Compliance</h4><p><span class="tick">✓</span> City & Yukon permit requirements.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <h3>Projects</h3>
+      <div class="grid">
+        <div class="card"><span class="badge">In Progress</span><h4>Leota Street Housing</h4><p>Site planning, grading & servicing.</p></div>
+        <div class="card"><span class="badge">Design</span><h4>Custom Home — Riverdale</h4><p>Passive-ready layouts, permit set.</p></div>
+        <div class="card"><span class="badge">Engineering</span><h4>Drainage & Grading Package</h4><p>Storm routing for municipal approval.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="container">
+      <h3>Contact</h3>
+      <div class="card">
+        <p><strong>Phone:</strong> <a href="tel:+12896383448">(289) 638-3448</a><br/>
+        <strong>Email:</strong> <a href="mailto:tangerinespace@outlook.com">tangerinespace@outlook.com</a><br/>
+        <strong>Address:</strong> 242 Leota St, Whitehorse, YT</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">© Tangerinespace Inc. — <span id="year"></span></div>
+  </footer>
+  <script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
