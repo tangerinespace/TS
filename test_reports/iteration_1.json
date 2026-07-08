@@ -1,0 +1,37 @@
+{
+  "summary": "End-to-end backend + frontend testing of PermitIQ MVP. Backend pytest suite (32 tests) covers auth, project creation, PDF/IFC upload+extraction, submit+classify (Part 9), findings review (accept/override incl. 400 without rationale), comments, classification confirm, approve-block-with-uncertain, request_revision + resubmit revision bump, applicant respond, audit trail, mocked emails, notifications, PDF/Excel exports, rules RBAC (34+ rules, admin-only POST/toggle), AI summary. All 32 backend tests PASS (100%). Frontend: login (all 3 demo quick-fill buttons), reviewer dashboard→ReviewWorkspace (evidence overlay, 15 finding cards, AI briefing auto-loaded, decision buttons, notifications dropdown), applicant intake wizard → project detail (all 4 tabs work), admin /rules (35 toggles + add rule button). Core flows all functional.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ReviewWorkspace", "issues": ["Evidence overlay boxes on blueprint are POC deterministic pseudo-random positions (documented mock, not a bug)"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "core.py is 503 lines — approaching size threshold; consider splitting projects/findings/reports into modules if it grows further.",
+    "auth.py brute-force lockout key is ip:email; behind a proxy without X-Forwarded-For, request.client.host may resolve to a shared upstream IP causing broad lockouts. Consider using email-only or trusted proxy header.",
+    "Auth cookies set with secure=False — acceptable for preview HTTP context, but production must flip to secure=True (samesite=strict/none as appropriate).",
+    "run_analysis LLM call swallows exceptions with only a log; consider surfacing 'llm_unavailable' flag on findings so UI can indicate degraded mode.",
+    "CORS_ORIGINS defaults to '*' with allow_credentials=True — browsers reject this combination; explicit origin list needed for production.",
+    "No pagination on /api/projects (limit 500) — acceptable at MVP scale but should be addressed pre-scale."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "95%"},
+  "test_credentials": "admin@permitiq.ca/Admin123!, reviewer@permitiq.ca/Reviewer123!, applicant@permitiq.ca/Applicant123! (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Backend pytest run created several TEST_-prefixed projects, findings comments, applicant responses, a TEST rule (deactivated), and a registered test user account per test run. Frontend UI test also created 'TEST_UI Two Storey Detached' project. These persist in MongoDB; cleanup script not implemented.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend suite is in /app/backend/tests/backend_test.py — MUST run with `-n 0` because tests share module-level STATE dict across classes (pytest.ini enforces xdist -n 2 --dist loadscope by default which breaks the shared state). Command: `cd /app/backend && python -m pytest tests/backend_test.py -v -n 0 --junitxml=/app/test_reports/pytest/pytest_results.xml`. Sample files /tmp/sample_site_plan.pdf and /tmp/sample_model.ifc are used. LLM (Claude via emergentintegrations) is called during submit + ai-summary; use 90-120s timeouts. Brute-force lockout at 5 fails/15min — avoid repeated bad-password tests. Frontend intake wizard has 3 steps; some intake-field-* keys only appear after selecting a permit type/occupancy (e.g. height_m may not appear until step advances). Reviewer already-in-review project id 071f2b83... in preview DB has 15 findings. Approve-block validation confirmed (400 while uncertain pending). Mocked email/DWG behaviour verified (email_log status=mock_sent).",
+  "rca of the issue": "No blocking bugs found. One flaky UI selector observation: `intake-field-height_m` was not present when trying to fill on step 2 (only 'storeys' and setback fields rendered in the same step for the residential permit type). This is by-design conditional rendering, not a bug — the create button appeared and the project was successfully created."
+}
