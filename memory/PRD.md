@@ -34,6 +34,15 @@ Deterministic, human-in-the-loop compliance review platform for Canadian municip
 - EMAIL DELIVERY MOCKED (email_log collection); DWG CV analysis MOCKED; evidence overlay positions are POC visualization; FR toggle is framework mock (header labels only)
 - CORS "*" + credentials, secure=False cookies → fine for preview, tighten for production
 
+## Code Quality Pass (2026-02, post-review)
+- rules_engine.py: classify_building & evaluate_rules split into small helpers (complexity < 10 each); dispatch pattern for check types
+- extraction.py: _match_fields/_read_pdf_text/_ifc_counts/_numeric_fields_from_ifc helpers; reports.py: PDF builder split into section helpers
+- Type hints added to seed.py/server.py signatures
+- Frontend components extracted: components/review/{FindingCard,ClassificationPanel,EvidenceViewer}.jsx, components/project/{DocumentsTab,ChecklistTab}.jsx, components/rules/RuleFormDialog.jsx; Intake steps as sub-components
+- Fixed array-index React keys (evidence, factors); AuthContext value memoized with useMemo
+- Code review false positives (documented, not changed): `is` comparisons were the English word inside strings; Login.jsx "secrets" are public POC demo credentials (commented as such)
+- Verified: 32/32 backend tests pass post-refactor; UI renders identically
+
 ## Backlog
 - P0: Real email provider (Resend/SendGrid — needs user API key)
 - P1: Real PDF page rendering in viewer w/ true evidence coordinates; OCR for scanned PDFs (image-based)

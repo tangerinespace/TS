@@ -7,6 +7,9 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 
+// Public POC demo accounts (also documented in the project README/test docs).
+// These are intentionally exposed quick-fill logins for the demo environment —
+// they are NOT API keys or production secrets.
 const DEMOS = [
   { role: "Reviewer", email: "reviewer@permitiq.ca", password: "Reviewer123!" },
   { role: "Applicant", email: "applicant@permitiq.ca", password: "Applicant123!" },

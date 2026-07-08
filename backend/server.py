@@ -32,11 +32,11 @@ app.add_middleware(
 
 
 @app.on_event("startup")
-async def startup():
+async def startup() -> None:
     await seed_all(db)
     logger.info("Seed complete: users, rules library, indexes")
 
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+async def shutdown_db_client() -> None:
     client.close()

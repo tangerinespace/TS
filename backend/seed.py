@@ -18,7 +18,8 @@ PERMIT_STREAMS = [
 ]
 
 
-def _rule(rule_id, municipality, category, clause_ref, title, description, check, severity="major", source=""):
+def _rule(rule_id: str, municipality: str, category: str, clause_ref: str, title: str,
+          description: str, check: dict, severity: str = "major", source: str = "") -> dict:
     return {
         "id": str(uuid.uuid4()),
         "rule_id": rule_id,
@@ -221,7 +222,7 @@ DEMO_USERS = [
 ]
 
 
-async def seed_all(db):
+async def seed_all(db) -> None:
     from auth import hash_password, verify_password
     now = datetime.now(timezone.utc).isoformat()
     # Admin

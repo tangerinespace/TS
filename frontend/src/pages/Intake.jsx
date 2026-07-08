@@ -36,6 +36,91 @@ const NUM_FIELDS = [
   ["parking_spaces", "Parking spaces", ""],
 ];
 
+const ProjectInfoStep = ({ meta, info, setInfo }) => (
+  <div className="space-y-5">
+    <div>
+      <Label className="label-caps">Project name *</Label>
+      <Input data-testid="intake-name-input" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} className="mt-1.5" placeholder="e.g. Two-Storey Detached Dwelling — 42 Elm St" />
+    </div>
+    <div>
+      <Label className="label-caps">Site address *</Label>
+      <Input data-testid="intake-address-input" value={info.address} onChange={(e) => setInfo({ ...info, address: e.target.value })} className="mt-1.5" placeholder="42 Elm Street" />
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div>
+        <Label className="label-caps">Municipality *</Label>
+        <Select value={info.municipality} onValueChange={(v) => setInfo({ ...info, municipality: v })}>
+          <SelectTrigger data-testid="intake-municipality-select" className="mt-1.5"><SelectValue placeholder="Select" /></SelectTrigger>
+          <SelectContent>
+            {meta.municipalities.map((m) => <SelectItem key={m.code} value={m.code}>{m.name} ({m.province})</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
+        <Label className="label-caps">Permit stream *</Label>
+        <Select value={info.permit_type} onValueChange={(v) => setInfo({ ...info, permit_type: v })}>
+          <SelectTrigger data-testid="intake-permit-select" className="mt-1.5"><SelectValue placeholder="Select" /></SelectTrigger>
+          <SelectContent>
+            {meta.permit_streams.map((p) => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+    <div>
+      <Label className="label-caps">Description</Label>
+      <Textarea data-testid="intake-description-input" value={info.description} onChange={(e) => setInfo({ ...info, description: e.target.value })} className="mt-1.5" rows={3} placeholder="Scope of work…" />
+    </div>
+  </div>
+);
+
+const BuildingDataStep = ({ data, setD }) => (
+  <div className="space-y-6">
+    <p className="text-sm text-gray-600">Declared values are cross-checked against values extracted from your drawings and BIM model. Leave blank if unknown — checks will report “Information Not Available”.</p>
+    <div>
+      <Label className="label-caps">Major occupancy</Label>
+      <Select value={data.occupancy} onValueChange={(v) => setD("occupancy", v)}>
+        <SelectTrigger data-testid="intake-occupancy-select" className="mt-1.5"><SelectValue placeholder="Select occupancy" /></SelectTrigger>
+        <SelectContent>
+          {OCCUPANCIES.map((o) => <SelectItem key={o.v} value={o.v}>{o.l}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      {NUM_FIELDS.map(([k, l, u]) => (
+        <div key={k}>
+          <Label className="label-caps">{l}{u ? ` (${u})` : ""}</Label>
+          <Input data-testid={`intake-field-${k}`} type="number" step="any" value={data[k] ?? ""} onChange={(e) => setD(k, e.target.value)} className="mt-1.5 font-mono" />
+        </div>
+      ))}
+    </div>
+    <div className="flex items-center justify-between border border-gray-200 rounded-md px-4 py-3">
+      <div>
+        <div className="text-sm font-semibold text-gray-900">Secondary suite proposed</div>
+        <div className="text-xs text-gray-500">Triggers additional zoning permission checks</div>
+      </div>
+      <Switch data-testid="intake-secondary-suite-switch" checked={data.has_secondary_suite} onCheckedChange={(v) => setD("has_secondary_suite", v)} />
+    </div>
+  </div>
+);
+
+const ReviewStep = ({ info, data }) => (
+  <div className="space-y-4">
+    <h3 className="font-heading text-lg font-bold text-gray-900">Confirm submission details</h3>
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+      <div><dt className="label-caps">Project</dt><dd className="text-gray-900 font-semibold mt-0.5">{info.name}</dd></div>
+      <div><dt className="label-caps">Address</dt><dd className="text-gray-900 mt-0.5">{info.address}</dd></div>
+      <div><dt className="label-caps">Municipality</dt><dd className="text-gray-900 capitalize mt-0.5">{info.municipality}</dd></div>
+      <div><dt className="label-caps">Permit stream</dt><dd className="text-gray-900 capitalize mt-0.5">{info.permit_type.replace(/_/g, " ")}</dd></div>
+      <div><dt className="label-caps">Occupancy</dt><dd className="text-gray-900 mt-0.5">{data.occupancy || "—"}</dd></div>
+      <div><dt className="label-caps">Storeys / Area / Height</dt><dd className="text-gray-900 font-mono mt-0.5">{data.storeys || "—"} / {data.building_area_m2 || "—"} m² / {data.building_height_m || "—"} m</dd></div>
+    </dl>
+    <p className="text-xs text-gray-500 border-t border-gray-200 pt-4">
+      After creating the project you will upload drawings (PDF), BIM models (IFC) and supporting documents, then submit for automated compliance screening.
+    </p>
+  </div>
+);
+
+
 export default function Intake() {
   const navigate = useNavigate();
   const [meta, setMeta] = useState({ municipalities: [], permit_streams: [] });
@@ -89,89 +174,9 @@ export default function Intake() {
       </div>
 
       <div className="bg-white border border-gray-200 rounded-md p-8">
-        {step === 0 && (
-          <div className="space-y-5">
-            <div>
-              <Label className="label-caps">Project name *</Label>
-              <Input data-testid="intake-name-input" value={info.name} onChange={(e) => setInfo({ ...info, name: e.target.value })} className="mt-1.5" placeholder="e.g. Two-Storey Detached Dwelling — 42 Elm St" />
-            </div>
-            <div>
-              <Label className="label-caps">Site address *</Label>
-              <Input data-testid="intake-address-input" value={info.address} onChange={(e) => setInfo({ ...info, address: e.target.value })} className="mt-1.5" placeholder="42 Elm Street" />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <div>
-                <Label className="label-caps">Municipality *</Label>
-                <Select value={info.municipality} onValueChange={(v) => setInfo({ ...info, municipality: v })}>
-                  <SelectTrigger data-testid="intake-municipality-select" className="mt-1.5"><SelectValue placeholder="Select" /></SelectTrigger>
-                  <SelectContent>
-                    {meta.municipalities.map((m) => <SelectItem key={m.code} value={m.code}>{m.name} ({m.province})</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label className="label-caps">Permit stream *</Label>
-                <Select value={info.permit_type} onValueChange={(v) => setInfo({ ...info, permit_type: v })}>
-                  <SelectTrigger data-testid="intake-permit-select" className="mt-1.5"><SelectValue placeholder="Select" /></SelectTrigger>
-                  <SelectContent>
-                    {meta.permit_streams.map((p) => <SelectItem key={p.code} value={p.code}>{p.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div>
-              <Label className="label-caps">Description</Label>
-              <Textarea data-testid="intake-description-input" value={info.description} onChange={(e) => setInfo({ ...info, description: e.target.value })} className="mt-1.5" rows={3} placeholder="Scope of work…" />
-            </div>
-          </div>
-        )}
-
-        {step === 1 && (
-          <div className="space-y-6">
-            <p className="text-sm text-gray-600">Declared values are cross-checked against values extracted from your drawings and BIM model. Leave blank if unknown — checks will report “Information Not Available”.</p>
-            <div>
-              <Label className="label-caps">Major occupancy</Label>
-              <Select value={data.occupancy} onValueChange={(v) => setD("occupancy", v)}>
-                <SelectTrigger data-testid="intake-occupancy-select" className="mt-1.5"><SelectValue placeholder="Select occupancy" /></SelectTrigger>
-                <SelectContent>
-                  {OCCUPANCIES.map((o) => <SelectItem key={o.v} value={o.v}>{o.l}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {NUM_FIELDS.map(([k, l, u]) => (
-                <div key={k}>
-                  <Label className="label-caps">{l}{u ? ` (${u})` : ""}</Label>
-                  <Input data-testid={`intake-field-${k}`} type="number" step="any" value={data[k] ?? ""} onChange={(e) => setD(k, e.target.value)} className="mt-1.5 font-mono" />
-                </div>
-              ))}
-            </div>
-            <div className="flex items-center justify-between border border-gray-200 rounded-md px-4 py-3">
-              <div>
-                <div className="text-sm font-semibold text-gray-900">Secondary suite proposed</div>
-                <div className="text-xs text-gray-500">Triggers additional zoning permission checks</div>
-              </div>
-              <Switch data-testid="intake-secondary-suite-switch" checked={data.has_secondary_suite} onCheckedChange={(v) => setD("has_secondary_suite", v)} />
-            </div>
-          </div>
-        )}
-
-        {step === 2 && (
-          <div className="space-y-4">
-            <h3 className="font-heading text-lg font-bold text-gray-900">Confirm submission details</h3>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
-              <div><dt className="label-caps">Project</dt><dd className="text-gray-900 font-semibold mt-0.5">{info.name}</dd></div>
-              <div><dt className="label-caps">Address</dt><dd className="text-gray-900 mt-0.5">{info.address}</dd></div>
-              <div><dt className="label-caps">Municipality</dt><dd className="text-gray-900 capitalize mt-0.5">{info.municipality}</dd></div>
-              <div><dt className="label-caps">Permit stream</dt><dd className="text-gray-900 capitalize mt-0.5">{info.permit_type.replace(/_/g, " ")}</dd></div>
-              <div><dt className="label-caps">Occupancy</dt><dd className="text-gray-900 mt-0.5">{data.occupancy || "—"}</dd></div>
-              <div><dt className="label-caps">Storeys / Area / Height</dt><dd className="text-gray-900 font-mono mt-0.5">{data.storeys || "—"} / {data.building_area_m2 || "—"} m² / {data.building_height_m || "—"} m</dd></div>
-            </dl>
-            <p className="text-xs text-gray-500 border-t border-gray-200 pt-4">
-              After creating the project you will upload drawings (PDF), BIM models (IFC) and supporting documents, then submit for automated compliance screening.
-            </p>
-          </div>
-        )}
+        {step === 0 && <ProjectInfoStep meta={meta} info={info} setInfo={setInfo} />}
+        {step === 1 && <BuildingDataStep data={data} setD={setD} />}
+        {step === 2 && <ReviewStep info={info} data={data} />}
 
         <div className="flex justify-between mt-8 pt-6 border-t border-gray-200">
           <Button variant="outline" data-testid="intake-back-button" disabled={step === 0} onClick={() => setStep(step - 1)} className="gap-2 font-semibold">

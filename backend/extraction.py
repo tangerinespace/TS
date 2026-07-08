@@ -22,42 +22,77 @@ NUMERIC_PATTERNS = {
 }
 
 
+def _match_fields(text: str, patterns: dict, numeric: bool = False) -> dict:
+    """Apply regex patterns to text; return matched fields (optionally cast to float)."""
+    out = {}
+    for key, pattern in patterns.items():
+        m = re.search(pattern, text, re.IGNORECASE)
+        if not m:
+            continue
+        if numeric:
+            try:
+                out[key] = float(m.group(1))
+            except ValueError:
+                continue
+        else:
+            out[key] = m.group(1).strip()
+    return out
+
+
+def _read_pdf_text(path: str, max_pages: int = 5) -> tuple:
+    import pdfplumber
+    with pdfplumber.open(path) as pdf:
+        page_count = len(pdf.pages)
+        text = "\n".join((page.extract_text() or "") for page in pdf.pages[:max_pages])
+    return text, page_count
+
+
 def extract_pdf(path: str) -> dict:
     try:
-        import pdfplumber
-        text_parts = []
-        with pdfplumber.open(path) as pdf:
-            page_count = len(pdf.pages)
-            for page in pdf.pages[:5]:
-                t = page.extract_text() or ""
-                text_parts.append(t)
-        full_text = "\n".join(text_parts)
-        fields = {}
-        for key, pattern in TITLE_BLOCK_PATTERNS.items():
-            m = re.search(pattern, full_text, re.IGNORECASE)
-            if m:
-                fields[key] = m.group(1).strip()
-        numeric = {}
-        for key, pattern in NUMERIC_PATTERNS.items():
-            m = re.search(pattern, full_text, re.IGNORECASE)
-            if m:
-                try:
-                    numeric[key] = float(m.group(1))
-                except ValueError:
-                    pass
+        full_text, page_count = _read_pdf_text(path)
+        has_text = bool(full_text.strip())
         return {
-            "status": "extracted" if full_text.strip() else "no_text_found",
+            "status": "extracted" if has_text else "no_text_found",
             "method": "pdfplumber_text",
             "page_count": page_count,
             "char_count": len(full_text),
-            "title_block": fields,
-            "numeric_fields": numeric,
+            "title_block": _match_fields(full_text, TITLE_BLOCK_PATTERNS),
+            "numeric_fields": _match_fields(full_text, NUMERIC_PATTERNS, numeric=True),
             "text_excerpt": full_text[:1200],
-            "note": "" if full_text.strip() else "No embedded text layer found. Scanned drawing likely requires OCR (image-based OCR queued for workstation tier in production).",
+            "note": "" if has_text else "No embedded text layer found. Scanned drawing likely requires OCR (image-based OCR queued for workstation tier in production).",
         }
     except Exception as e:
         logger.exception("PDF extraction failed")
         return {"status": "error", "method": "pdfplumber_text", "error": str(e)}
+
+
+def _storey_summaries(storeys: list) -> list:
+    return [{"name": s.Name or "Unnamed", "elevation": float(s.Elevation) if s.Elevation is not None else None}
+            for s in storeys[:20]]
+
+
+def _numeric_fields_from_ifc(storey_count: int, storey_info: list) -> dict:
+    fields = {}
+    if storey_count > 0:
+        fields["storeys"] = storey_count
+    elevations = [s["elevation"] for s in storey_info if s["elevation"] is not None]
+    if len(elevations) >= 2:
+        spread = max(elevations) - min(elevations)
+        height = spread / 1000.0 if max(elevations) > 100 else spread
+        if 2 < height < 150:
+            fields["building_height_m"] = round(height, 2)
+    return fields
+
+
+def _ifc_counts(model) -> dict:
+    return {
+        "storeys": len(model.by_type("IfcBuildingStorey")),
+        "spaces": len(model.by_type("IfcSpace")),
+        "walls": len(model.by_type("IfcWall")) + len(model.by_type("IfcWallStandardCase")),
+        "doors": len(model.by_type("IfcDoor")),
+        "windows": len(model.by_type("IfcWindow")),
+        "stairs": len(model.by_type("IfcStair")),
+    }
 
 
 def extract_ifc(path: str) -> dict:
@@ -65,42 +100,22 @@ def extract_ifc(path: str) -> dict:
         import ifcopenshell
         model = ifcopenshell.open(path)
         storeys = model.by_type("IfcBuildingStorey")
-        spaces = model.by_type("IfcSpace")
         projects = model.by_type("IfcProject")
         buildings = model.by_type("IfcBuilding")
-        storey_info = []
-        for s in storeys[:20]:
-            storey_info.append({"name": s.Name or "Unnamed", "elevation": float(s.Elevation) if s.Elevation is not None else None})
-        result = {
+        storey_info = _storey_summaries(storeys)
+        counts = _ifc_counts(model)
+        missing_psets = [] if counts["spaces"] else ["IfcSpace entities missing - room-level checks unavailable"]
+        return {
             "status": "extracted",
             "method": "ifcopenshell",
             "schema": model.schema,
             "project_name": projects[0].Name if projects and projects[0].Name else None,
             "building_name": buildings[0].Name if buildings and buildings[0].Name else None,
-            "counts": {
-                "storeys": len(storeys),
-                "spaces": len(spaces),
-                "walls": len(model.by_type("IfcWall")) + len(model.by_type("IfcWallStandardCase")),
-                "doors": len(model.by_type("IfcDoor")),
-                "windows": len(model.by_type("IfcWindow")),
-                "stairs": len(model.by_type("IfcStair")),
-            },
+            "counts": counts,
             "storey_details": storey_info,
-            "numeric_fields": {},
+            "numeric_fields": _numeric_fields_from_ifc(len(storeys), storey_info),
+            "ids_validation": {"missing": missing_psets, "note": "IDS-style completeness check (POC subset)"},
         }
-        if len(storeys) > 0:
-            result["numeric_fields"]["storeys"] = len(storeys)
-        # Attempt height from storey elevations
-        elevations = [s["elevation"] for s in storey_info if s["elevation"] is not None]
-        if len(elevations) >= 2:
-            height = (max(elevations) - min(elevations)) / 1000.0 if max(elevations) > 100 else max(elevations) - min(elevations)
-            if 2 < height < 150:
-                result["numeric_fields"]["building_height_m"] = round(height, 2)
-        missing_psets = []
-        if not spaces:
-            missing_psets.append("IfcSpace entities missing - room-level checks unavailable")
-        result["ids_validation"] = {"missing": missing_psets, "note": "IDS-style completeness check (POC subset)"}
-        return result
     except Exception as e:
         logger.exception("IFC extraction failed")
         return {"status": "error", "method": "ifcopenshell", "error": str(e)}
