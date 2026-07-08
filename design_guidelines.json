@@ -1,0 +1,137 @@
+{
+  "theme": {
+    "mode": "light",
+    "archetype": "4 (Swiss & High-Contrast)",
+    "rationale": "Enterprise/Government compliance demands objective clarity, authority, and truth. High-contrast light mode with strict color mapping ensures accessibility and reduces fatigue during long review sessions. Color is purely functional."
+  },
+  "colors": {
+    "background": {
+      "primary": "#FFFFFF",
+      "secondary": "#F9FAFB",
+      "tertiary": "#F3F4F6",
+      "document_viewer": "#E5E7EB"
+    },
+    "text": {
+      "primary": "#111827",
+      "secondary": "#4B5563",
+      "tertiary": "#6B7280"
+    },
+    "border": {
+      "default": "#E5E7EB",
+      "strong": "#D1D5DB",
+      "focus": "#2563EB"
+    },
+    "states": {
+      "pass": {
+        "bg": "#DCFCE7",
+        "text": "#15803D",
+        "border": "#16A34A"
+      },
+      "fail": {
+        "bg": "#FEE2E2",
+        "text": "#B91C1C",
+        "border": "#DC2626"
+      },
+      "info_missing": {
+        "bg": "#FEF3C7",
+        "text": "#B45309",
+        "border": "#D97706"
+      },
+      "uncertain": {
+        "bg": "#E0E7FF",
+        "text": "#4338CA",
+        "border": "#4F46E5"
+      }
+    }
+  },
+  "typography": {
+    "fonts": {
+      "headings": "Chivo, sans-serif",
+      "body": "'IBM Plex Sans', sans-serif",
+      "mono": "'IBM Plex Mono', monospace"
+    },
+    "hierarchy": {
+      "h1": "text-4xl tracking-tight font-black text-gray-900",
+      "h2": "text-2xl tracking-tight font-bold text-gray-900",
+      "h3": "text-xl font-bold text-gray-900",
+      "h4": "text-lg font-semibold text-gray-800",
+      "body": "text-base leading-relaxed text-gray-700",
+      "small": "text-sm text-gray-600",
+      "label": "text-xs uppercase tracking-[0.2em] font-semibold text-gray-500"
+    }
+  },
+  "layout_and_spacing": {
+    "grid_system": "MODE B: THE CONTROL ROOM GRID",
+    "spacing_scale": "p-2, p-4, p-6 for tight widget spacing; generous padding (p-8) for main containers.",
+    "split_pane": {
+      "container": "flex h-screen w-full overflow-hidden bg-white",
+      "left_document_viewer": "w-3/5 lg:w-2/3 border-r border-gray-200 h-full overflow-hidden bg-gray-100 flex flex-col relative",
+      "right_inspector": "w-2/5 lg:w-1/3 h-full overflow-y-auto bg-white flex flex-col"
+    },
+    "borderRadius": "rounded-md (max 8px to retain structural/authoritative feel)"
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-gray-900 text-white hover:bg-gray-800 transition-colors rounded-md font-semibold px-4 py-2",
+      "secondary": "bg-white text-gray-900 border border-gray-300 hover:bg-gray-50 transition-colors rounded-md font-semibold px-4 py-2",
+      "destructive": "bg-red-600 text-white hover:bg-red-700 transition-colors rounded-md font-semibold px-4 py-2"
+    },
+    "cards": {
+      "default": "bg-white border border-gray-200 rounded-md shadow-sm",
+      "interactive": "bg-white border border-gray-200 rounded-md shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200"
+    },
+    "badges": "px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 border"
+  },
+  "motion_and_interactions": {
+    "hover_states": "Crisp transformations, slight shadow lifts. Color changes MUST maintain text visibility.",
+    "focus_states": "High-contrast ring (focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-1).",
+    "transitions": "transition-all duration-200 ease-in-out"
+  },
+  "accessibility": {
+    "contrast": "All text must pass WCAG AA (minimum 4.5:1). Do not use pure gray on gray without checking contrast.",
+    "focus": "Visible focus states mandatory on all interactive elements.",
+    "motion": "Respect prefers-reduced-motion for all transitions.",
+    "state_indicators": "Color is never the ONLY indicator of state. Always pair state colors with an icon (e.g., CheckCircle for pass, XCircle for fail, AlertTriangle for info missing, HelpCircle for uncertain)."
+  },
+  "testing": {
+    "attributes": "All interactive and key informational elements MUST include a `data-testid` attribute (e.g., `data-testid=\"reviewer-accept-button\"`)."
+  },
+  "image_urls": [
+    {
+      "category": "blueprint_drawing_1",
+      "url": "https://images.unsplash.com/photo-1721244654394-36a7bc2da288?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwzfHxhcmNoaXRlY3R1cmFsJTIwYmx1ZXByaW50JTIwZmxhdHxlbnwwfHx8fDE3ODM0ODIzOTF8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Architectural blueprint of a multi-story building. Use for the left pane document viewer mockup."
+    },
+    {
+      "category": "blueprint_drawing_2",
+      "url": "https://images.unsplash.com/photo-1721244654392-9c912a6eb236?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3R1cmFsJTIwYmx1ZXByaW50JTIwZmxhdHxlbnwwfHx8fDE3ODM0ODIzOTF8MA&ixlib=rb-4.1.0&q=85",
+      "description": "A blueprint of a building with windows. Use for additional document samples in the registry."
+    },
+    {
+      "category": "city_hall_login_bg",
+      "url": "https://images.pexels.com/photos/18145424/pexels-photo-18145424.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Contemporary architecture of Forrester Hall with glass facade. Use as background or hero visual for login / project intake wizard."
+    },
+    {
+      "category": "reviewer_avatar_1",
+      "url": "https://images.unsplash.com/photo-1560250097-0b93528c311a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODM0ODIzOTF8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Male professional avatar for review assignment."
+    },
+    {
+      "category": "applicant_avatar_1",
+      "url": "https://images.unsplash.com/photo-1580489944761-15a19d654956?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdHxlbnwwfHx8fDE3ODM0ODIzOTF8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Female professional avatar for applicant profile."
+    }
+  ],
+  "instructions_to_main_agent": [
+    "INSTALL ICONS: `yarn add @phosphor-icons/react` or use `lucide-react` (if already installed) for dense dashboard icons.",
+    "COMPONENT STRATEGY: Use standard pure HTML/Tailwind for the high-level split-pane layout to ensure fluid grid structures. Do not force Shadcn 'Cards' as the primary layout wrapper. Use Shadcn components for complex internal states (Modals, Selects, Tables, Tabs).",
+    "SPLIT-PANE IMPLEMENTATION: Ensure `h-screen` and `overflow-hidden` on the root application layout container to prevent double scrolling. The right-pane (inspector checklist) should scroll independently on the Y-axis.",
+    "DATA VISUALIZATION: The findings dashboard should utilize clean, single-metric cards (e.g., Rules Processed, Pass/Fail counts). DO NOT use generic colored gradients; strictly use sharp 1px borders.",
+    "EVIDENCE HIGHLIGHTS: In the document viewer area, mock bounding boxes or highlights over the blueprint images using absolute positioning with semi-transparent overlays matching the 'states' colors (e.g., translucent green for pass, translucent red for fail).",
+    "TESTING: Explicitly apply `data-testid` on all forms, buttons, tabs, and finding action triggers (e.g., `data-testid=\"reviewer-override-rationale\"`).",
+    "LANGUAGE: The app supports English/French bilingual frameworks. Mock a locale switcher or structural support in the header.",
+    "NOTIFICATIONS: The notifications panel should slide out or dropdown from the header, utilizing concise, structured messaging.",
+    "DUMMY DATA: Always use the provided `image_urls` for blueprints and avatars. Do not use placeholder text generators like via.placeholder.com."
+  ]
+}
