@@ -100,10 +100,15 @@ async def create_project(body: ProjectCreate, user: dict = Depends(get_current_u
     return project
 
 
+LIST_PROJECTION = {"_id": 0, "id": 1, "name": 1, "address": 1, "municipality": 1, "permit_type": 1,
+                   "status": 1, "classification.label": 1, "finding_counts": 1, "revision_number": 1,
+                   "updated_at": 1, "applicant_name": 1, "applicant_id": 1}
+
+
 @core_router.get("/projects")
 async def list_projects(user: dict = Depends(get_current_user)):
     query = {} if user["role"] in ("reviewer", "admin") else {"applicant_id": user["id"]}
-    projects = await db.projects.find(query, {"_id": 0}).sort("updated_at", -1).to_list(500)
+    projects = await db.projects.find(query, LIST_PROJECTION).sort("updated_at", -1).limit(200).to_list(200)
     return projects
 
 
@@ -159,7 +164,7 @@ async def upload_document(project_id: str, file: UploadFile = File(...), doc_typ
 @core_router.get("/projects/{project_id}/documents")
 async def list_documents(project_id: str, user: dict = Depends(get_current_user)):
     await get_project(project_id, user)
-    docs = await db.documents.find({"project_id": project_id}, {"_id": 0, "path": 0}).sort("uploaded_at", -1).to_list(200)
+    docs = await db.documents.find({"project_id": project_id}, {"_id": 0, "path": 0}).sort("uploaded_at", -1).limit(50).to_list(50)
     return docs
 
 
@@ -190,7 +195,7 @@ def _collect_extracted_fields(documents: list) -> dict:
 
 async def run_analysis(project: dict, user: dict) -> dict:
     project_id = project["id"]
-    documents = await db.documents.find({"project_id": project_id}, {"_id": 0}).to_list(200)
+    documents = await db.documents.find({"project_id": project_id}, {"_id": 0, "id": 1, "doc_type": 1, "extraction": 1}).limit(100).to_list(100)
     extracted_fields = _collect_extracted_fields(documents)
 
     # 1. Classification
@@ -198,7 +203,7 @@ async def run_analysis(project: dict, user: dict) -> dict:
     classification["classified_at"] = now_iso()
 
     # 2. Deterministic rules (generic + municipality)
-    rules = await db.rules.find({"municipality": {"$in": ["generic", project["municipality"]]}, "active": True}, {"_id": 0}).to_list(500)
+    rules = await db.rules.find({"municipality": {"$in": ["generic", project["municipality"]]}, "active": True}, {"_id": 0}).limit(200).to_list(200)
     run_id = str(uuid.uuid4())
     findings = evaluate_rules(rules, project, documents, extracted_fields, run_id)
 
@@ -291,7 +296,7 @@ async def confirm_classification(project_id: str, body: ClassificationConfirm, u
 @core_router.get("/projects/{project_id}/findings")
 async def get_findings(project_id: str, user: dict = Depends(get_current_user)):
     await get_project(project_id, user)
-    findings = await db.findings.find({"project_id": project_id, "active": True}, {"_id": 0}).sort("created_at", 1).to_list(500)
+    findings = await db.findings.find({"project_id": project_id, "active": True}, {"_id": 0}).sort("created_at", 1).limit(200).to_list(200)
     order = {"fail": 0, "uncertain": 1, "info_missing": 2, "pass": 3}
     findings.sort(key=lambda f: order.get(f["status"], 4))
     return findings
@@ -491,12 +496,19 @@ async def toggle_rule(rule_id: str, body: RuleToggle, user: dict = Depends(requi
 @core_router.get("/stats/dashboard")
 async def dashboard_stats(user: dict = Depends(get_current_user)):
     query = {} if user["role"] in ("reviewer", "admin") else {"applicant_id": user["id"]}
-    projects = await db.projects.find(query, {"_id": 0, "id": 1, "status": 1, "finding_counts": 1}).to_list(1000)
-    by_status = {}
-    finding_totals = {"pass": 0, "fail": 0, "info_missing": 0, "uncertain": 0}
-    for p in projects:
-        by_status[p["status"]] = by_status.get(p["status"], 0) + 1
-        for k, v in (p.get("finding_counts") or {}).items():
-            finding_totals[k] = finding_totals.get(k, 0) + v
+    pipeline = [
+        {"$match": query},
+        {"$group": {
+            "_id": "$status",
+            "count": {"$sum": 1},
+            "pass": {"$sum": {"$ifNull": ["$finding_counts.pass", 0]}},
+            "fail": {"$sum": {"$ifNull": ["$finding_counts.fail", 0]}},
+            "info_missing": {"$sum": {"$ifNull": ["$finding_counts.info_missing", 0]}},
+            "uncertain": {"$sum": {"$ifNull": ["$finding_counts.uncertain", 0]}},
+        }},
+    ]
+    groups = await db.projects.aggregate(pipeline).to_list(50)
+    by_status = {g["_id"]: g["count"] for g in groups}
+    finding_totals = {k: sum(g[k] for g in groups) for k in ("pass", "fail", "info_missing", "uncertain")}
     rules_count = await db.rules.count_documents({"active": True})
-    return {"projects_total": len(projects), "by_status": by_status, "finding_totals": finding_totals, "active_rules": rules_count}
+    return {"projects_total": sum(by_status.values()), "by_status": by_status, "finding_totals": finding_totals, "active_rules": rules_count}

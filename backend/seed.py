@@ -249,3 +249,4 @@ async def seed_all(db) -> None:
     await db.findings.create_index([("project_id", 1), ("active", 1)])
     await db.audit_logs.create_index("project_id")
     await db.notifications.create_index("user_id")
+    await db.rules.create_index([("municipality", 1), ("active", 1)])
